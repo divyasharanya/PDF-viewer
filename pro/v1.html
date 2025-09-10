@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StudyHub Viewer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    /* Dropdown Styles */
+    .dropdown-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .dropdown {
+      position: relative;
+      width: 260px;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .dropdown-toggle {
+      background: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid #aaa;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: background 0.3s;
+    }
+
+    .dropdown-toggle:hover {
+      background: #f1f1f1;
+    }
+
+    .dropdown-menu {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #ccc;
+      max-height: 0;
+      opacity: 0;
+      transition: all 0.4s ease;
+      transform: translateY(-10px);
+      pointer-events: none;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      position: absolute;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .dropdown.open .dropdown-menu {
+      max-height: 500px;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .dropdown-menu li {
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .dropdown-menu li:hover {
+      background: #eee;
+    }
+
+    /* Subject + Unit Section */
+    .subjects-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .subject {
+      background: #ffffffcc;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .subject h2 {
+      margin-bottom: 10px;
+    }
+
+    .units {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .units button {
+      padding: 10px 15px;
+      font-size: 1rem;
+      border: none;
+      background-color: #8e79c7;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .units button:hover {
+      background-color: #7a68b1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📚 StudyHub Viewer</h1>
+
+  <!-- Custom Smooth Dropdown -->
+  <div class="dropdown-wrapper">
+    <div class="dropdown" id="semesterDropdown">
+      <div class="dropdown-toggle" onclick="toggleDropdown()">Select Semester</div>
+      <ul class="dropdown-menu" id="dropdownMenu">
+        <li onclick="selectSemester('Semester 1')">Semester 1</li>
+        <li onclick="selectSemester('Semester 2')">Semester 2</li>
+        <li onclick="selectSemester('Semester 3')">Semester 3</li>
+        <li onclick="selectSemester('Semester 4')">Semester 4</li>
+        <li onclick="selectSemester('Semester 5')">Semester 5</li>
+        <li onclick="selectSemester('Semester 6')">Semester 6</li>
+        <li onclick="selectSemester('Semester 7')">Semester 7</li>
+        <li onclick="selectSemester('Semester 8')">Semester 8</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Subjects Display -->
+  <div class="subjects-container" id="subjectsContainer"></div>
+
+  <!-- Hidden Select for Logic -->
+  <select id="semesterSelect" style="display: none;">
+    <option value="">-- Select Semester --</option>
+    <option value="Semester 1">Semester 1</option>
+    <option value="Semester 2">Semester 2</option>
+    <option value="Semester 3">Semester 3</option>
+    <option value="Semester 4">Semester 4</option>
+    <option value="Semester 5">Semester 5</option>
+    <option value="Semester 6">Semester 6</option>
+    <option value="Semester 7">Semester 7</option>
+    <option value="Semester 8">Semester 8</option>
+  </select>
+
+  <!-- JS Section -->
+  <script>
+    const subjectsData = {
+      "Semester 1": ["Mathematics 1", "Physics", "Chemistry", "English", "C Programming"],
+      "Semester 2": ["Mathematics 2", "Digital Logic", "Engineering Mechanics", "Environmental Science", "Python"],
+      "Semester 3": ["Mathematics 3", "Data Structures", "Computer Organization", "OOPs", "Database Systems"],
+      "Semester 4": ["Operating Systems", "DAA", "Software Engineering", "Discrete Math", "Networks"],
+      "Semester 5": ["Web Tech", "AI", "Machine Learning", "Cloud Computing", "Compiler Design"],
+      "Semester 6": ["Big Data", "Cyber Security", "IoT", "Mobile App Dev", "BlockChain"],
+      "Semester 7": ["Project Phase 1", "Data Mining", "UX Design", "Elective 1", "Elective 2"],
+      "Semester 8": ["Project Phase 2", "Seminar", "Internship", "Elective 3", "Elective 4"]
+    };
+
+    function toggleDropdown() {
+      const dropdown = document.getElementById("semesterDropdown");
+      dropdown.classList.toggle("open");
+    }
+
+    function selectSemester(semester) {
+      document.querySelector(".dropdown-toggle").innerText = semester;
+      document.getElementById("semesterDropdown").classList.remove("open");
+
+      // Set value and trigger existing logic
+      document.getElementById("semesterSelect").value = semester;
+      loadSubjects();
+    }
+
+    function loadSubjects() {
+      const sem = document.getElementById('semesterSelect').value;
+      const container = document.getElementById('subjectsContainer');
+      container.innerHTML = '';
+
+      if (!sem) return;
+
+      const subjects = subjectsData[sem] || [];
+
+      subjects.forEach(subject => {
+        const subjectDiv = document.createElement('div');
+        subjectDiv.className = 'subject';
+        subjectDiv.innerHTML = `
+          <h2>${subject}</h2>
+          <div class="units">
+            <button>Unit 1</button>
+            <button>Unit 2</button>
+            <button>Unit 3</button>
+            <button>Unit 4</button>
+            <button>Unit 5</button>
+          </div>
+        `;
+        container.appendChild(subjectDiv);
+      });
+    }
+  </script>
+
+</body>
+</html>

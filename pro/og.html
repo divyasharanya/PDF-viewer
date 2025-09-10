@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Welcome to StudyHub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(to right, #a18cd1, #fbc2eb);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .bg-scroll {
+      position: absolute;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      z-index: 0;
+      font-size: 12rem;
+      font-weight: 900;
+      opacity: 0.07;
+      color: #fff;
+    }
+
+    .bg-scroll .scroll-content {
+      display: inline-block;
+      white-space: nowrap;
+      animation: scroll-left 30s linear infinite;
+    }
+
+    .bg-scroll.top { top: 10%; }
+    .bg-scroll.center {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .bg-scroll.bottom { bottom: 10%; }
+
+    .bg-scroll.top .scroll-content,
+    .bg-scroll.bottom .scroll-content {
+      animation: scroll-right 30s linear infinite;
+    }
+
+    @keyframes scroll-left {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes scroll-right {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 40px;
+      background: linear-gradient(90deg, #ffffff, #ffe0f7, #ffffff);
+      background-size: 300%;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: gradientText 3s ease-in-out infinite, fadeScale 1.5s ease forwards;
+      opacity: 0;
+      transform: scale(0.9);
+      z-index: 2;
+    }
+
+    @keyframes gradientText {
+      0%, 100% { background-position: 0% }
+      50% { background-position: 100% }
+    }
+
+    @keyframes fadeScale {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .button-container {
+      display: flex;
+      gap: 30px;
+      z-index: 2;
+    }
+
+    .btn {
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 12px;
+      background-color: #ffffff;
+      color: #333;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      background-color: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .modal-content h2 {
+      margin-bottom: 20px;
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .modal-content button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      background: #a18cd1;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .modal-content button:hover {
+      background: #8e79c7;
+    }
+
+    .modal-content p {
+      margin-top: 15px;
+      font-size: 0.9rem;
+    }
+
+    .modal-content p span {
+      color: #a18cd1;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 30px;
+      color: #fff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🔁 Background scrolls -->
+  <div class="bg-scroll top"><div class="scroll-content">STUDYHUB • STUDYHUB • STUDYHUB • STUDYHUB • </div></div>
+  <div class="bg-scroll center"><div class="scroll-content">STUDYHUB • STUDYHUB • STUDYHUB • STUDYHUB • </div></div>
+  <div class="bg-scroll bottom"><div class="scroll-content">STUDYHUB • STUDYHUB • STUDYHUB • STUDYHUB • </div></div>
+
+  <!-- 🎓 Main content -->
+  <h1>Welcome to StudyHub</h1>
+  <div class="button-container">
+    <button class="btn" onclick="openModal('viewer')">Viewer</button>
+    <button class="btn" onclick="openModal('manage')">Manage PDFs</button>
+  </div>
+
+  <!-- 🔐 Modal -->
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <h2 id="modalTitle">Login to Continue</h2>
+      <input type="text" id="username" placeholder="Username" />
+      <input type="password" id="password" placeholder="Password" />
+      <div id="confirmPasswordContainer" style="display:none;">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" />
+      </div>
+      <div id="clgPassContainer" style="display:none;">
+        <input type="password" id="collegePassword" placeholder="College Password" />
+      </div>
+      <button onclick="submitForm()">Continue</button>
+      <p id="toggleText">
+        Don’t have an account? <span onclick="toggleMode()">Create one</span>
+      </p>
+    </div>
+    <div class="close" onclick="closeModal()">&times;</div>
+  </div>
+
+<script>
+  let redirectTo = "";
+  let isSignup = false;
+
+  function openModal(destination) {
+    redirectTo = destination;
+    isSignup = false;
+    updateModal();
+    document.getElementById("authModal").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("authModal").style.display = "none";
+    clearFields();
+  }
+
+  function toggleMode() {
+    isSignup = !isSignup;
+    updateModal();
+  }
+
+  function updateModal() {
+    document.getElementById("modalTitle").innerText = isSignup ? "Create an Account" : "Login to Continue";
+    document.getElementById("toggleText").innerHTML = isSignup
+      ? 'Already have an account? <span onclick="toggleMode()">Login here</span>'
+      : 'Don’t have an account? <span onclick="toggleMode()">Create one</span>';
+    document.getElementById("confirmPasswordContainer").style.display = isSignup ? "block" : "none";
+    document.getElementById("clgPassContainer").style.display = (isSignup && redirectTo === "manage") ? "block" : "none";
+  }
+
+  function clearFields() {
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("confirmPassword").value = "";
+    document.getElementById("collegePassword").value = "";
+  }
+
+  function submitForm() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const confirmPassword = document.getElementById("confirmPassword").value.trim();
+    const clgPass = document.getElementById("collegePassword").value.trim();
+
+    if (!username || !password || (isSignup && (!confirmPassword || (redirectTo === "manage" && !clgPass)))) {
+      alert("Please fill all fields.");
+      return;
+    }
+
+    if (isSignup && password !== confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+
+    if (redirectTo === "manage") {
+      if (isSignup) {
+        fetch("http://localhost:9090/teacher/signIn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: username,
+            password: password,
+            clgPass: clgPass
+          })
+        })
+        .then((res) => {
+          if (!res.ok) throw new Error("Signup failed");
+          return res.text();
+        })
+        .then((msg) => {
+          alert(msg || "Signup successful");
+          localStorage.setItem("userEmail", username);
+          localStorage.setItem("role", "teacher");
+          window.location.href = "managerchat.html";
+        })
+        .catch((err) => {
+          console.error(err);
+          alert("Signup failed!");
+        });
+      } else {
+        fetch(`http://localhost:9090/teacher/login?email=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`)
+          .then((res) => {
+            if (!res.ok) throw new Error("Login failed");
+            return res.text();
+          })
+          .then((msg) => {
+            if (msg === "data found") {
+              localStorage.setItem("userEmail", username);
+              localStorage.setItem("role", "teacher");
+              window.location.href = "managerchat.html";
+            } else {
+              alert("Invalid teacher credentials.");
+            }
+          })
+          .catch((err) => {
+            console.error(err);
+            alert("Login failed!");
+          });
+      }
+    } else {
+      if (isSignup) {
+        fetch("http://localhost:9090/student/signIn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: username,
+            email: username,
+            password: password
+          })
+        })
+        .then((res) => {
+          if (!res.ok) throw new Error("Signup failed");
+          return res.text();
+        })
+        .then((msg) => {
+          alert(msg || "Signup successful");
+          window.location.href = "viewer.html";
+        })
+        .catch((err) => {
+          console.error(err);
+          alert("Signup failed!");
+        });
+      } else {
+        fetch(`http://localhost:9090/student/login?email=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`)
+          .then((res) => {
+            if (!res.ok) throw new Error("Login failed");
+            return res.json();
+          })
+          .then((user) => {
+            if (user && user.email) {
+              localStorage.setItem("userEmail", user.email);
+              localStorage.setItem("userName", user.name);
+              localStorage.setItem("role", "student");
+              window.location.href = "viewer.html";
+            } else {
+              alert("Invalid student credentials.");
+            }
+          })
+          .catch((err) => {
+            console.error(err);
+            alert("Login failed!");
+          });
+      }
+    }
+  }
+</script>
+</body>
+</html>

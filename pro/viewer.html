@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StudyHub Viewer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .dropdown-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .dropdown {
+      position: relative;
+      width: 260px;
+    }
+
+    .dropdown-toggle {
+      background: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid #aaa;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .dropdown-menu {
+      list-style: none;
+      margin: 10px 0 0 0;
+      padding: 0;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid #ccc;
+      display: none;
+      position: absolute;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .dropdown.open .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-menu li {
+      padding: 12px 18px;
+      cursor: pointer;
+    }
+
+    .dropdown-menu li:hover {
+      background: #eee;
+    }
+
+    .subjects-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .subject {
+      background: #ffffffcc;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .subject h2 {
+      margin-bottom: 10px;
+    }
+
+    .units {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .units button {
+      padding: 10px 15px;
+      font-size: 1rem;
+      border: none;
+      background-color: #8e79c7;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .units button:hover {
+      background-color: #7a68b1;
+    }
+
+    .no-data {
+      text-align: center;
+      font-weight: bold;
+      color: #444;
+      padding-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📚 StudyHub Viewer</h1>
+
+<!-- Semester Dropdown -->
+<div class="dropdown-wrapper">
+  <div class="dropdown" id="semesterDropdown">
+    <div class="dropdown-toggle" onclick="toggleDropdown()">Select Semester</div>
+    <ul class="dropdown-menu" id="dropdownMenu">
+      <li onclick="selectSemester('Semester 1')">Semester 1</li>
+      <li onclick="selectSemester('Semester 2')">Semester 2</li>
+      <li onclick="selectSemester('Semester 3')">Semester 3</li>
+      <li onclick="selectSemester('Semester 4')">Semester 4</li>
+      <li onclick="selectSemester('Semester 5')">Semester 5</li>
+      <li onclick="selectSemester('Semester 6')">Semester 6</li>
+      <li onclick="selectSemester('Semester 7')">Semester 7</li>
+      <li onclick="selectSemester('Semester 8')">Semester 8</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Subjects + Units Area -->
+<div class="subjects-container" id="subjectsContainer"></div>
+
+<!-- Script -->
+<script>
+  function toggleDropdown() {
+    const dropdown = document.getElementById("semesterDropdown");
+    dropdown.classList.toggle("open");
+  }
+
+  function selectSemester(semester) {
+    document.querySelector(".dropdown-toggle").innerText = semester;
+    document.getElementById("semesterDropdown").classList.remove("open");
+    loadLinksFromDatabase(semester);
+  }
+
+  async function loadLinksFromDatabase(semester) {
+  const container = document.getElementById('subjectsContainer');
+  container.innerHTML = '';
+
+  try {
+    const response = await fetch("http://localhost:9090/links/all");
+    if (!response.ok) throw new Error("Server error");
+
+    const data = await response.json();
+
+    // Filter by selected semester
+    const filtered = data.filter(link => link.semester === semester && link.driveLink);
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="no-data">📭 No documents available for ${semester}</div>`;
+      return;
+    }
+
+    // Group by subject
+    const groupedBySubject = {};
+    filtered.forEach(entry => {
+      const { subject, unit, driveLink } = entry;
+      if (!groupedBySubject[subject]) groupedBySubject[subject] = [];
+      groupedBySubject[subject].push({ unit, link: driveLink });
+    });
+
+    Object.entries(groupedBySubject).forEach(([subject, units]) => {
+      const subjectDiv = document.createElement('div');
+      subjectDiv.className = 'subject';
+
+      const unitsHTML = units.map(({ unit, link }) => {
+        return `<button onclick="window.open('${link}', '_blank')">${unit}</button>`;
+      }).join('');
+
+      subjectDiv.innerHTML = `
+        <h2>${subject}</h2>
+        <div class="units">${unitsHTML}</div>
+      `;
+      container.appendChild(subjectDiv);
+    });
+
+  } catch (error) {
+    console.error("Error loading data:", error);
+    container.innerHTML = `<div class="no-data">❌ Failed to load data. Try again later.</div>`;
+  }
+}
+
+</script>
+
+
+</body>
+</html>

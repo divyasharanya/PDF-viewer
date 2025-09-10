@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StudyHub Manager</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .semester-select-wrapper,
+    .signup-wrapper {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    #semesterSelect, input {
+      padding: 8px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin: 5px;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background-color: #6c63ff;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .subjects-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .subject {
+      background: #ffffffcc;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .units {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .unit {
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      width: 180px;
+      font-size: 0.9rem;
+    }
+
+    .unit input[type="text"],
+    .unit input[type="password"] {
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .unit button {
+      width: 48%;
+      margin-right: 2%;
+      background-color: #8e79c7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .unit button.remove {
+      background-color: #e74c3c;
+    }
+
+    .unit button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📚 StudyHub Manager</h1>
+
+<!-- 🔐 First-time Signup Form -->
+<div id="signupForm" style="text-align:center; margin-bottom: 30px; display: none;">
+  <h3>🔐 Create Admin Account (First-Time Only)</h3>
+  <input type="email" id="signupEmail" placeholder="Email" /><br><br>
+  <input type="password" id="signupPassword" placeholder="Password" /><br><br>
+  <input type="password" id="signupConfirmPassword" placeholder="Confirm Password" /><br><br>
+  <input type="password" id="signupClgPass" placeholder="College Password" /><br><br>
+  <button onclick="createInitialTeacher()">Create Account</button>
+</div>
+
+<!-- 📘 Semester Dropdown -->
+<div class="semester-select-wrapper" id="managerInterface" style="display:none;">
+  <label for="semesterSelect"><strong>Select Semester:</strong></label>
+  <select id="semesterSelect">
+    <option value="">-- Select --</option>
+    <option value="Semester 1">Semester 1</option>
+    <option value="Semester 2">Semester 2</option>
+    <option value="Semester 3">Semester 3</option>
+    <option value="Semester 4">Semester 4</option>
+    <option value="Semester 5">Semester 5</option>
+    <option value="Semester 6">Semester 6</option>
+    <option value="Semester 7">Semester 7</option>
+    <option value="Semester 8">Semester 8</option>
+  </select>
+</div>
+
+<!-- Subject and Unit Blocks -->
+<div class="subjects-container" id="subjectsContainer"></div>
+
+
+<script>
+  const unitsCount = 5;
+
+  async function fetchExistingLinks() {
+    const response = await fetch("http://localhost:9090/links/all");
+    return await response.json();
+  }
+
+  function groupBySubject(links) {
+    const grouped = {};
+    links.forEach(link => {
+      if (!grouped[link.subject]) grouped[link.subject] = [];
+      grouped[link.subject].push(link);
+    });
+    return grouped;
+  }
+
+  function createSubjectBlock(subjectName, unitLinks, selectedSemester) {
+    const subjectDiv = document.createElement("div");
+    subjectDiv.className = "subject";
+
+    subjectDiv.innerHTML = `
+      <input type="text" class="subject-title" value="${subjectName}" style="font-size: 1.2rem; width: 100%; padding: 6px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #ccc;" />
+      <div class="units"></div>
+    `;
+
+    const unitsDiv = subjectDiv.querySelector(".units");
+
+    for (let u = 0; u < unitsCount; u++) {
+      const unitName = `Unit ${u + 1}`;
+      const existing = unitLinks.find(link => link.unit === unitName);
+
+      const unitDiv = document.createElement("div");
+      unitDiv.className = "unit";
+
+      if (existing) {
+        unitDiv.innerHTML = `
+          <div><strong>${unitName}</strong></div>
+          <div style="margin: 8px 0; word-break: break-word;">${existing.driveLink}</div>
+          <button class="save">Update</button>
+          <button class="remove">Remove</button>
+        `;
+      } else {
+        unitDiv.innerHTML = `
+          <div><strong>${unitName}</strong></div>
+          <input type="text" placeholder="Enter ${unitName} link" />
+          <input type="password" placeholder="College Password" class="clg-pass" />
+          <button class="save">Save</button>
+        `;
+      }
+
+      const saveBtn = unitDiv.querySelector(".save");
+      const removeBtn = unitDiv.querySelector(".remove");
+      const input = unitDiv.querySelector("input[type='text']");
+
+      saveBtn.addEventListener("click", async () => {
+        const subject = subjectDiv.querySelector(".subject-title").value.trim();
+        const driveLink = input ? input.value.trim() : prompt("Enter new link:");
+        if (!driveLink) return alert("Please enter a link.");
+
+        let clgPass = "";
+        const passInput = unitDiv.querySelector(".clg-pass");
+        if (passInput) {
+          clgPass = passInput.value.trim();
+          if (!clgPass) return alert("Please enter the college password.");
+        }
+
+        const payload = {
+          semester: selectedSemester,
+          subject,
+          unit: unitName,
+          driveLink,
+          clgPass
+        };
+
+        const response = await fetch("http://localhost:9090/links/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          alert("✅ Link saved");
+          document.getElementById("semesterSelect").dispatchEvent(new Event("change"));
+        } else {
+          alert("❌ Failed to save");
+        }
+      });
+
+      if (removeBtn) {
+        removeBtn.addEventListener("click", async () => {
+          const subject = subjectDiv.querySelector(".subject-title").value.trim();
+          const payload = {
+            semester: selectedSemester,
+            subject,
+            unit: unitName
+          };
+
+          const response = await fetch("http://localhost:9090/links/delete", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.ok) {
+            alert("🗑️ Link removed");
+            document.getElementById("semesterSelect").dispatchEvent(new Event("change"));
+          } else {
+            alert("❌ Failed to remove link");
+          }
+        });
+      }
+
+      unitsDiv.appendChild(unitDiv);
+    }
+
+    return subjectDiv;
+  }
+
+  document.getElementById("semesterSelect").addEventListener("change", async () => {
+    const semester = document.getElementById("semesterSelect").value;
+    const container = document.getElementById("subjectsContainer");
+    container.innerHTML = "";
+
+    if (!semester) return;
+
+    const allLinks = await fetchExistingLinks();
+    const semesterLinks = allLinks.filter(link => link.semester === semester);
+    const grouped = groupBySubject(semesterLinks);
+
+    const subjectNames = Object.keys(grouped).length > 0
+      ? Object.keys(grouped)
+      : Array.from({ length: 5 }, (_, i) => `Subject ${i + 1}`);
+
+    subjectNames.forEach(name => {
+      const block = createSubjectBlock(name, grouped[name] || [], semester);
+      container.appendChild(block);
+    });
+  });
+
+  async function signupTeacher() {
+    const name = document.getElementById("tname").value.trim();
+    const email = document.getElementById("temail").value.trim();
+    const password = document.getElementById("tpassword").value.trim();
+    const clgPass = document.getElementById("tclgPass").value.trim();
+
+    if (!name || !email || !password || !clgPass) {
+      return alert("⚠️ Please fill all fields including college password.");
+    }
+
+    const teacher = {
+      name,
+      email,
+      password,
+      clgPass
+    };
+
+    const response = await fetch("http://localhost:9090/teacher/signIn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(teacher)
+    });
+
+    const text = await response.text();
+
+    if (response.ok) {
+      alert("✅ Signup successful");
+    } else {
+      alert("❌ " + text);
+    }
+  }
+  // Check if any teacher exists — if not, show signup form
+window.onload = async () => {
+  const hasTeachers = await checkIfTeachersExist();
+  if (!hasTeachers) {
+    document.getElementById("signupForm").style.display = "block";
+  } else {
+    document.getElementById("managerInterface").style.display = "block";
+  }
+};
+
+async function checkIfTeachersExist() {
+  try {
+    const res = await fetch("http://localhost:9090/teacher/getStudents");
+    const data = await res.json();
+    return Array.isArray(data) && data.length > 0;
+  } catch (e) {
+    console.error("Error checking teachers:", e);
+    return false;
+  }
+}
+
+async function createInitialTeacher() {
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value.trim();
+  const confirmPassword = document.getElementById("signupConfirmPassword").value.trim();
+  const clgPass = document.getElementById("signupClgPass").value.trim();
+
+  if (!email || !password || !confirmPassword || !clgPass) {
+    return alert("❗Please fill all fields.");
+  }
+
+  if (password !== confirmPassword) {
+    return alert("⚠️ Password and Confirm Password do not match.");
+  }
+
+  const payload = {
+    email,
+    password,
+    clgPass
+  };
+
+  const res = await fetch("http://localhost:9090/teacher/signIn", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  if (res.ok) {
+    alert("✅ Teacher created successfully!");
+    document.getElementById("signupForm").style.display = "none";
+    document.getElementById("managerInterface").style.display = "block";
+  } else {
+    const text = await res.text();
+    alert("❌ Failed: " + text);
+  }
+}
+
+</script>
+
+</body>
+</html>

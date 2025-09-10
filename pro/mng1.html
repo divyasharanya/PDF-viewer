@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyHub Manager</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .subjects-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .subject {
+      background: #ffffffcc;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .subject input.subject-title {
+      font-size: 1.2rem;
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .units {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .unit {
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      width: 170px;
+    }
+
+    .unit input[type="text"] {
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .unit button {
+      width: 100%;
+      background-color: #8e79c7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .unit button:hover {
+      background-color: #7a68b1;
+    }
+  </style>
+</head>
+<body>
+
+<h1>StudyHub Manager</h1>
+<body>
+
+
+
+<!-- Semester Selector -->
+<div style="text-align: center; margin-bottom: 30px;">
+  <label for="semesterSelect" style="font-size: 1.1rem;">Select Semester: </label>
+  <select id="semesterSelect" style="padding: 8px; font-size: 1rem; border-radius: 6px;">
+    <option value="Semester 1">Semester 1</option>
+    <option value="Semester 2">Semester 2</option>
+    <option value="Semester 3">Semester 3</option>
+    <option value="Semester 4">Semester 4</option>
+    <option value="Semester 5">Semester 5</option>
+    <option value="Semester 6">Semester 6</option>
+    <option value="Semester 7">Semester 7</option>
+    <option value="Semester 8">Semester 8</option>
+  </select>
+</div>
+
+<div class="subjects-container">
+  <!-- (KEEP all 5 subjects blocks the same, no change needed here) -->
+
+  <!-- Subject Blocks -->
+  <div class="subject" id="subject1">
+    <input type="text" class="subject-title" value="Subject 1">
+    <div class="units">
+      <div class="unit"><input type="text" placeholder="Unit 1 Link"><button>Save Unit 1</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 2 Link"><button>Save Unit 2</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 3 Link"><button>Save Unit 3</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 4 Link"><button>Save Unit 4</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 5 Link"><button>Save Unit 5</button></div>
+    </div>
+  </div>
+
+  <div class="subject" id="subject2">
+    <input type="text" class="subject-title" value="Subject 2">
+    <div class="units">
+      <div class="unit"><input type="text" placeholder="Unit 1 Link"><button>Save Unit 1</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 2 Link"><button>Save Unit 2</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 3 Link"><button>Save Unit 3</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 4 Link"><button>Save Unit 4</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 5 Link"><button>Save Unit 5</button></div>
+    </div>
+  </div>
+
+  <div class="subject" id="subject3">
+    <input type="text" class="subject-title" value="Subject 3">
+    <div class="units">
+      <div class="unit"><input type="text" placeholder="Unit 1 Link"><button>Save Unit 1</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 2 Link"><button>Save Unit 2</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 3 Link"><button>Save Unit 3</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 4 Link"><button>Save Unit 4</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 5 Link"><button>Save Unit 5</button></div>
+    </div>
+  </div>
+
+  <div class="subject" id="subject4">
+    <input type="text" class="subject-title" value="Subject 4">
+    <div class="units">
+      <div class="unit"><input type="text" placeholder="Unit 1 Link"><button>Save Unit 1</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 2 Link"><button>Save Unit 2</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 3 Link"><button>Save Unit 3</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 4 Link"><button>Save Unit 4</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 5 Link"><button>Save Unit 5</button></div>
+    </div>
+  </div>
+
+  <div class="subject" id="subject5">
+    <input type="text" class="subject-title" value="Subject 5">
+    <div class="units">
+      <div class="unit"><input type="text" placeholder="Unit 1 Link"><button>Save Unit 1</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 2 Link"><button>Save Unit 2</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 3 Link"><button>Save Unit 3</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 4 Link"><button>Save Unit 4</button></div>
+      <div class="unit"><input type="text" placeholder="Unit 5 Link"><button>Save Unit 5</button></div>
+    </div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll(".subject").forEach(subjectBlock => {
+    const subjectTitleInput = subjectBlock.querySelector(".subject-title");
+    const unitInputs = subjectBlock.querySelectorAll(".unit input[type='text']");
+    const buttons = subjectBlock.querySelectorAll(".unit button");
+
+    buttons.forEach((button, index) => {
+      button.addEventListener("click", () => {
+        const semester = document.getElementById("semesterSelect").value;
+        const subject = subjectTitleInput.value.trim();
+        const unit = `Unit ${index + 1}`;
+        const driveLink = unitInputs[index].value.trim();
+
+        if (!subject || !driveLink) {
+          alert("Please enter both subject name and drive link.");
+          return;
+        }
+
+        const data = {
+          semester: semester,
+          subject: subject,
+          unit: unit,
+          driveLink: driveLink
+        };
+
+        fetch("http://localhost:8080/api/links", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        })
+        .then(response => {
+          if (response.ok) {
+            alert(`Saved ${unit} for ${subject} (${semester})`);
+          } else {
+            alert("Error saving data.");
+          }
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          alert("Error connecting to server.");
+        });
+      });
+    });
+  });
+</script>
+
+
+</body>
+</html>

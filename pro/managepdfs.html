@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage PDFs - StudyHub</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .dropdown-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .dropdown {
+      position: relative;
+      width: 260px;
+    }
+
+    .dropdown-toggle {
+      background: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid #aaa;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .dropdown-toggle:hover {
+      background: #f1f1f1;
+    }
+
+    .dropdown-menu {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #ccc;
+      max-height: 0;
+      opacity: 0;
+      transition: all 0.4s ease;
+      transform: translateY(-10px);
+      pointer-events: none;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      position: absolute;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .dropdown.open .dropdown-menu {
+      max-height: 500px;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .dropdown-menu li {
+      padding: 12px 18px;
+      cursor: pointer;
+    }
+
+    .dropdown-menu li:hover {
+      background: #eee;
+    }
+
+    .subjects-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .subject {
+      background: #ffffffcc;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .subject h2 {
+      margin-bottom: 15px;
+    }
+
+    .units {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .unit-card {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      flex: 1 1 280px;
+      min-width: 280px;
+    }
+
+    .unit-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+    }
+
+    .unit-card input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .unit-card button {
+      padding: 6px 12px;
+      margin-right: 5px;
+      background-color: #5cb85c;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .unit-card button.remove-btn {
+      background-color: #d9534f;
+    }
+
+    .unit-card button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🛠️ Manage StudyHub PDFs</h1>
+
+  <div class="dropdown-wrapper">
+    <div class="dropdown" id="semesterDropdown">
+      <div class="dropdown-toggle" onclick="toggleDropdown()">Select Semester</div>
+      <ul class="dropdown-menu" id="dropdownMenu">
+        <li onclick="selectSemester('Semester 1')">Semester 1</li>
+        <li onclick="selectSemester('Semester 2')">Semester 2</li>
+        <li onclick="selectSemester('Semester 3')">Semester 3</li>
+        <li onclick="selectSemester('Semester 4')">Semester 4</li>
+        <li onclick="selectSemester('Semester 5')">Semester 5</li>
+        <li onclick="selectSemester('Semester 6')">Semester 6</li>
+        <li onclick="selectSemester('Semester 7')">Semester 7</li>
+        <li onclick="selectSemester('Semester 8')">Semester 8</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subjects-container" id="subjectsContainer"></div>
+
+  <script>
+    const subjectsData = {
+      "Semester 1": ["Mathematics 1", "Physics", "Chemistry", "English", "C Programming"],
+      "Semester 2": ["Mathematics 2", "Digital Logic", "Engineering Mechanics", "Environmental Science", "Python"],
+      "Semester 3": ["Mathematics 3", "Data Structures", "Computer Organization", "OOPs", "Database Systems"],
+      "Semester 4": ["Operating Systems", "DAA", "Software Engineering", "Discrete Math", "Networks"],
+      "Semester 5": ["Web Tech", "AI", "Machine Learning", "Cloud Computing", "Compiler Design"],
+      "Semester 6": ["Big Data", "Cyber Security", "IoT", "Mobile App Dev", "BlockChain"],
+      "Semester 7": ["Project Phase 1", "Data Mining", "UX Design", "Elective 1", "Elective 2"],
+      "Semester 8": ["Project Phase 2", "Seminar", "Internship", "Elective 3", "Elective 4"]
+    };
+
+    function toggleDropdown() {
+      const dropdown = document.getElementById("semesterDropdown");
+      dropdown.classList.toggle("open");
+    }
+
+    function selectSemester(semester) {
+      document.querySelector(".dropdown-toggle").innerText = semester;
+      document.getElementById("semesterDropdown").classList.remove("open");
+      loadSubjects(semester);
+    }
+
+    function loadSubjects(sem) {
+      const container = document.getElementById('subjectsContainer');
+      container.innerHTML = '';
+
+      const subjects = subjectsData[sem] || [];
+
+      subjects.forEach(subject => {
+        const subjectDiv = document.createElement('div');
+        subjectDiv.className = 'subject';
+
+        let unitsHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const unitId = `${sem}_${subject}_Unit${i}`.replace(/\s+/g, '_');
+
+          unitsHTML += `
+            <div class="unit-card">
+              <h3>${subject} - Unit ${i}</h3>
+              <input type="text" id="${unitId}_link" placeholder="Enter Google Drive Link">
+              <button onclick="savePDFLink('${unitId}')">Save</button>
+              <button class="remove-btn" onclick="removePDFLink('${unitId}')">Remove</button>
+            </div>
+          `;
+        }
+
+        subjectDiv.innerHTML = `
+          <h2>${subject}</h2>
+          <div class="units">${unitsHTML}</div>
+        `;
+        container.appendChild(subjectDiv);
+      });
+    }
+
+    function savePDFLink(id) {
+      const link = document.getElementById(id + '_link').value.trim();
+      if (link === '') {
+        alert("Please enter a valid Google Drive link.");
+        return;
+      }
+      alert(`Saved link for ${id}:\n${link}`);
+      // You can save to backend or localStorage here
+    }
+
+    function removePDFLink(id) {
+      document.getElementById(id + '_link').value = '';
+      alert(`Removed link for ${id}`);
+      // Remove from backend/localStorage if implemented
+    }
+  </script>
+
+</body>
+</html>
